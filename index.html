@@ -3,16 +3,101 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Eleazar Ofutet | Life Sciences AI Evaluation</title>
+<title>Eleazar Ofutet | Histology AI Evaluation Portfolio</title>
 <style>
-  body { font-family: Arial, sans-serif; background: #0d2b33; color: #ffffff; margin: 0; padding: 60px 24px; }
-  main { max-width: 760px; margin: 0 auto; }
-  .eyebrow { color: #f2c9a0; letter-spacing: 3px; font-size: 13px; }
-  h1 { font-size: 48px; margin: 12px 0 8px; }
-  h2 { color: #f2c9a0; font-weight: normal; margin: 0 0 24px; }
-  p { line-height: 1.7; color: #d7e6ea; }
-  a { color: #f2c9a0; text-decoration: none; }
+  :root {
+    --bg: #0d2b33;
+    --panel: #133943;
+    --text: #ffffff;
+    --muted: #d7e6ea;
+    --subtle: #9fc0c8;
+    --accent: #f2c9a0;
+    --border: rgba(242, 201, 160, 0.22);
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 56px 20px 80px;
+  }
+  main { max-width: 1060px; margin: 0 auto; }
+  .eyebrow { color: var(--accent); letter-spacing: 3px; font-size: 13px; margin: 0 0 8px; }
+  h1 { font-size: clamp(36px, 6vw, 52px); margin: 0 0 8px; }
+  h2 { color: var(--accent); font-weight: normal; font-size: 20px; margin: 0 0 18px; }
+  p { line-height: 1.7; color: var(--muted); margin: 0 0 16px; }
+  a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
+  .links { margin-top: 16px; font-size: 14px; color: var(--subtle); }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 28px 0 22px;
+  }
+  button {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  button.active, button:hover {
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: bold;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 18px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .card img {
+    width: 100%;
+    height: 185px;
+    object-fit: cover;
+    display: block;
+    cursor: zoom-in;
+    background: #091f25;
+  }
+  .card-body { padding: 14px 16px 16px; }
+  .tag { font-size: 11px; letter-spacing: 1.5px; color: var(--accent); text-transform: uppercase; }
+  .card-title { font-size: 16px; font-weight: bold; margin: 6px 0; color: var(--text); }
+  .card-desc { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.5; }
+  dialog {
+    width: min(920px, 94vw);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--text);
+    padding: 18px;
+  }
+  dialog::backdrop { background: rgba(0, 0, 0, 0.78); }
+  dialog img {
+    width: 100%;
+    max-height: 70vh;
+    object-fit: contain;
+    border-radius: 8px;
+    background: #091f25;
+  }
+  .modal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
 </style>
 </head>
 <body>
@@ -21,13 +106,95 @@
   <h1>Eleazar Ofutet</h1>
   <h2>Life Sciences AI Evaluation Expert</h2>
   <p>Human anatomy, histology, and histopathology content evaluation, with a focus on evidence-based reasoning, staining quality control, and rubric-based review of AI outputs.</p>
-  <p>Full portfolio coming soon.</p>
 
-  <p style="margin-top: 32px; font-size: 14px; color: #9fc0c8;">
+  <div class="links">
     Contact: <a href="mailto:eleazarnoni@gmail.com">eleazarnoni@gmail.com</a> ·
     <a href="https://github.com/eleazarnoni" target="_blank" rel="noopener noreferrer">GitHub</a> ·
     <a href="https://www.linkedin.com/in/eleazarofutet" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-  </p>
+  </div>
+
+  <div class="toolbar" role="group" aria-label="Filter portfolio items">
+    <button class="active" data-filter="all">All (11)</button>
+    <button data-filter="deck">Evaluation Deck (10)</button>
+    <button data-filter="micrograph">Micrograph (1)</button>
+  </div>
+
+  <section class="grid" id="grid"></section>
 </main>
+
+<dialog id="lightbox">
+  <div class="modal-top">
+    <div>
+      <div class="tag" id="modal-tag"></div>
+      <div class="card-title" id="modal-title" style="margin:2px 0 0;"></div>
+    </div>
+    <button id="close-modal" type="button">Close</button>
+  </div>
+  <img id="modal-img" alt="">
+  <p class="card-desc" id="modal-desc" style="margin-top:12px;"></p>
+</dialog>
+
+<script>
+const ITEMS = [
+  { file: "01-cover.jpeg", group: "deck", label: "Deck 01", title: "Normal vs Chronic Inflammation vs Malignancy", desc: "Cover graphic framing differential histology AI evaluation." },
+  { file: "02-staining-quality-control.jpeg", group: "deck", label: "Deck 02", title: "Staining Quality Control", desc: "Pale vs optimal vs overstained slide comparison for pre-review checks." },
+  { file: "03-specimen-identity-check.jpeg", group: "deck", label: "Deck 03", title: "Specimen Identity Check", desc: "Patient, tissue, and slide verification prior to model interpretation." },
+  { file: "04-rubric-based-evaluation.jpeg", group: "deck", label: "Deck 04", title: "Rubric-Based Evaluation", desc: "Scoring dimensions: accuracy, evidence, severity, and action." },
+  { file: "05-when-ai-should-escalate.jpeg", group: "deck", label: "Deck 05", title: "When AI Should Escalate", desc: "Escalation triggers for low confidence, poor image quality, or uncertain tissue." },
+  { file: "06-kidney-tissue-identification.jpeg", group: "deck", label: "Deck 06", title: "Kidney Tissue Identification", desc: "Targeted renal tissue recognition and evaluation benchmark." },
+  { file: "07-image-quality-gate.jpeg", group: "deck", label: "Deck 07", title: "Image Quality Gate", desc: "Whole-slide image gate covering focus, resolution, and artefacts." },
+  { file: "08-evidence-before-conclusion.jpeg", group: "deck", label: "Deck 08", title: "Evidence Before Conclusion", desc: "Separating visible observation from interpretation and final claims." },
+  { file: "09-severity-scoring.jpeg", group: "deck", label: "Deck 09", title: "Severity Scoring", desc: "Standardized mild, moderate, and severe grading scale." },
+  { file: "10-corrective-actions.jpeg", group: "deck", label: "Deck 10", title: "Corrective Actions", desc: "Workflow responses: restain, recut, re-image, or escalate." },
+  { file: "11-renal-micrograph.jpeg", group: "micrograph", label: "Micrograph", title: "Renal Histology Reference", desc: "Glomerulus and surrounding tubules used for ground-truth anatomy and pathology review." }
+];
+
+const grid = document.getElementById("grid");
+const dialog = document.getElementById("lightbox");
+const modalImg = document.getElementById("modal-img");
+const modalTitle = document.getElementById("modal-title");
+const modalTag = document.getElementById("modal-tag");
+const modalDesc = document.getElementById("modal-desc");
+
+function render(filter) {
+  const list = filter === "all" ? ITEMS : ITEMS.filter(item => item.group === filter);
+  grid.innerHTML = list.map(item => `
+    <article class="card">
+      <img src="${item.file}" alt="${item.title}" loading="lazy" data-file="${item.file}">
+      <div class="card-body">
+        <div class="tag">${item.label}</div>
+        <div class="card-title">${item.title}</div>
+        <p class="card-desc">${item.desc}</p>
+      </div>
+    </article>
+  `).join("");
+}
+
+document.querySelectorAll(".toolbar button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".toolbar button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    render(btn.dataset.filter);
+  });
+});
+
+grid.addEventListener("click", e => {
+  const img = e.target.closest("img[data-file]");
+  if (!img) return;
+  const item = ITEMS.find(x => x.file === img.dataset.file);
+  if (!item) return;
+  modalTag.textContent = item.label;
+  modalTitle.textContent = item.title;
+  modalDesc.textContent = item.desc;
+  modalImg.src = item.file;
+  modalImg.alt = item.title;
+  dialog.showModal();
+});
+
+document.getElementById("close-modal").addEventListener("click", () => dialog.close());
+dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+
+render("all");
+</script>
 </body>
 </html>
